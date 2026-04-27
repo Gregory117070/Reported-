@@ -1,0 +1,520 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reported Speech - 20 Practice 3D</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --primary: #f43f5e;
+            --secondary: #06b6d4;
+            --tertiary: #8b5cf6;
+            --bg: #020617;
+            --card: #1e293b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Lexend', sans-serif;
+            background: var(--bg);
+            color: #f1f5f9;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px 0 40px 0;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px rgba(244, 63, 94, 0.5);
+            animation: titlePulse 3s ease-in-out infinite;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { text-shadow: 0 0 20px rgba(244, 63, 94, 0.5); }
+            50% { text-shadow: 0 0 30px rgba(244, 63, 94, 0.8); }
+        }
+
+        .grammar-panel {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+            border-left: 5px solid var(--secondary);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.2);
+        }
+
+        .quiz-box {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 30px rgba(244, 63, 94, 0.2);
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(51, 65, 85, 0.5);
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        #progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.5s ease-out;
+            border-radius: 3px;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .direct-quote {
+            background: rgba(244, 63, 94, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            color: #fbbf24;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+            border: 2px solid rgba(251, 191, 36, 0.3);
+            animation: slideDown 0.4s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 14px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 2px solid rgba(100, 116, 139, 0.5);
+            background: rgba(51, 65, 85, 0.6);
+            color: white;
+            text-align: left;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: slideUp 0.4s ease-out backwards;
+        }
+
+        .option-btn:nth-child(1) { animation-delay: 0.1s; }
+        .option-btn:nth-child(2) { animation-delay: 0.2s; }
+        .option-btn:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .option-btn:hover:not(.correct):not(.wrong):not(:disabled) {
+            background: rgba(75, 85, 99, 0.8);
+            border-color: var(--secondary);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+        }
+
+        .option-btn.correct {
+            background: #059669;
+            border-color: #10b981;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .option-btn.wrong {
+            background: #b91c1c;
+            border-color: #dc2626;
+            box-shadow: 0 0 15px rgba(220, 38, 38, 0.4);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        #next-btn {
+            margin-top: auto;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--tertiary));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            display: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(244, 63, 94, 0.4);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        #next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(244, 63, 94, 0.6);
+        }
+
+        .translation {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        #feedback {
+            margin-top: 10px;
+            font-weight: bold;
+            text-align: center;
+            min-height: 40px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .tutor-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 280px;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--tertiary);
+            border-radius: 15px;
+            padding: 15px;
+            z-index: 100;
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.3);
+            animation: slideIn 0.5s ease-out;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .tutor-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .tutor-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--tertiary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .tutor-name {
+            font-weight: bold;
+            color: var(--tertiary);
+        }
+
+        .tutor-message {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            line-height: 1.4;
+        }
+
+        .completion-screen {
+            text-align: center;
+            padding: 40px 20px;
+            animation: zoomIn 0.5s ease-out;
+        }
+
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .completion-screen h2 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(244, 63, 94, 0.5);
+        }
+
+        @media (max-width: 600px) {
+            .tutor-panel {
+                width: 250px;
+                bottom: 10px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="canvas-bg"></canvas>
+
+<div class="wrapper">
+    <div class="container">
+        <h1>📚 Reported Speech Practice</h1>
+
+        <div class="grammar-panel">
+            <strong>💡 Tip:</strong> "Contar lo que alguien dijo". <br>
+            • Presente → <b>Pasado</b> | • Will → <b>Would</b> <br>
+            • Tomorrow → <b>The next day</b> | • Now → <b>Then</b>
+        </div>
+
+        <div class="quiz-box">
+            <div class="progress-bar"><div id="progress-fill"></div></div>
+            <div id="q-number" style="font-size: 0.8rem; margin-bottom: 5px; color: #94a3b8;">Pregunta 1 de 20</div>
+            
+            <div class="direct-quote" id="direct-speech">"I need help."</div>
+            
+            <p style="margin: 0 0 10px 0; color: #cbd5e1;">¿Qué dijo?</p>
+            <div id="options-container"></div>
+            <div id="feedback"></div>
+            
+            <button id="next-btn" onclick="nextQuestion()">➔ Siguiente</button>
+        </div>
+    </div>
+</div>
+
+<div class="tutor-panel">
+    <div class="tutor-header">
+        <div class="tutor-avatar">👨‍🏫</div>
+        <div>
+            <div class="tutor-name">Prof. Jorge Ñañez</div>
+            <div style="font-size: 0.7rem; color: #64748b;">Online</div>
+        </div>
+    </div>
+    <div class="tutor-message" id="tutor-message">
+        ¡Hola! Estoy aquí para ayudarte. Convierte el discurso directo al indirecto. ¿Listo? 🚀
+    </div>
+</div>
+
+<script>
+    // Three.js Background
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas-bg'), antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x020617, 1);
+    camera.position.z = 5;
+
+    const spheres = [];
+    const colors = [0xf43f5e, 0x06b6d4, 0x8b5cf6];
+    
+    for (let i = 0; i < 5; i++) {
+        const geometry = new THREE.IcosahedronGeometry(0.5 + Math.random() * 0.8, 4);
+        const material = new THREE.MeshPhongMaterial({ 
+            color: colors[i % 3],
+            emissive: colors[i % 3],
+            emissiveIntensity: 0.3
+        });
+        const sphere = new THREE.Mesh(geometry, material);
+        sphere.position.set(
+            (Math.random() - 0.5) * 15,
+            (Math.random() - 0.5) * 15,
+            Math.random() * -20 - 5
+        );
+        sphere.velocity = {
+            x: (Math.random() - 0.5) * 0.02,
+            y: (Math.random() - 0.5) * 0.02,
+            z: (Math.random() - 0.5) * 0.01,
+            rotX: (Math.random() - 0.5) * 0.01,
+            rotY: (Math.random() - 0.5) * 0.01
+        };
+        scene.add(sphere);
+        spheres.push(sphere);
+    }
+
+    const light = new THREE.PointLight(0xffffff, 1, 100);
+    light.position.set(10, 10, 10);
+    scene.add(light);
+    
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+    scene.add(ambientLight);
+
+    function animateBackground() {
+        requestAnimationFrame(animateBackground);
+        
+        spheres.forEach(sphere => {
+            sphere.position.x += sphere.velocity.x;
+            sphere.position.y += sphere.velocity.y;
+            sphere.position.z += sphere.velocity.z;
+            sphere.rotation.x += sphere.velocity.rotX;
+            sphere.rotation.y += sphere.velocity.rotY;
+
+            if (Math.abs(sphere.position.x) > 8) sphere.velocity.x *= -1;
+            if (Math.abs(sphere.position.y) > 8) sphere.velocity.y *= -1;
+            if (sphere.position.z > 0) sphere.velocity.z *= -1;
+            if (sphere.position.z < -25) sphere.velocity.z *= -1;
+        });
+
+        renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animateBackground();
+
+    // Quiz
+    const questions = [
+        { d: '"I need help."', c: 'He said he needed help', ops: ['He said he needs help', 'He said he needed help', 'He said he need help'], t: 'Él dijo que necesitaba ayuda.', tip: 'Present → Past simple' },
+        { d: '"I am eating pizza."', c: 'He said he was eating pizza', ops: ['He said he was eating pizza', 'He said he is eating pizza', 'He said he ate pizza'], t: 'Él dijo que estaba comiendo pizza.', tip: 'Present continuous → Past continuous' },
+        { d: '"I bought a car."', c: 'He said he had bought a car', ops: ['He said he buys a car', 'He said he bought a car', 'He said he had bought a car'], t: 'Él dijo que había comprado un carro.', tip: 'Past simple → Past perfect' },
+        { d: '"I will call you."', c: 'He said he would call me', ops: ['He said he will call me', 'He said he would call me', 'He said he called me'], t: 'Él dijo que me llamaría.', tip: 'Will → Would' },
+        { d: '"I can swim."', c: 'He said he could swim', ops: ['He said he can swim', 'He said he could swim', 'He said he would swim'], t: 'Él dijo que podía nadar.', tip: 'Can → Could' },
+        { d: '"I want to travel to Japan."', c: 'He said he wanted to travel to Japan', ops: ['He said he wants to travel to Japan', 'He said he wanted to travel to Japan', 'He said he has wanted to travel to Japan'], t: 'Él dijo que quería viajar a Japón.', tip: 'Want → Wanted' },
+        { d: '"I am studying now."', c: 'He said he was studying then', ops: ['He said he was studying now', 'He said he was studying then', 'He said he is studying then'], t: 'Él dijo que estaba estudiando en ese momento.', tip: 'Now → Then' },
+        { d: '"I saw a great movie yesterday."', c: 'He said he had seen a great movie the day before', ops: ['He said he had seen a great movie the day before', 'He said he saw a movie yesterday', 'He said he has seen a movie the day before'], t: 'Él dijo que había visto una gran película el día anterior.', tip: 'Yesterday → The day before' },
+        { d: '"I will send the email tomorrow."', c: 'He said he would send the email the next day', ops: ['He said he would send the email tomorrow', 'He said he will send the email the next day', 'He said he would send the email the next day'], t: 'Él dijo que enviaría el correo al día siguiente.', tip: 'Tomorrow → The next day' },
+        { d: '"I can\'t find my keys."', c: 'He said he couldn\'t find his keys', ops: ['He said he can\'t find his keys', 'He said he couldn\'t find his keys', 'He said he wouldn\'t find his keys'], t: 'Él dijo que no podía encontrar sus llaves.', tip: 'Can\'t → Couldn\'t' },
+        { d: '"I have finished."', c: 'He said he had finished', ops: ['He said he finished', 'He said he had finished', 'He said he has finished'], t: 'Él dijo que había terminado.', tip: 'Present perfect → Past perfect' },
+        { d: '"I live here."', c: 'He said he lived there', ops: ['He said he lived here', 'He said he lives there', 'He said he lived there'], t: 'Él dijo que vivía allí.', tip: 'Here → There' },
+        { d: '"I am happy today."', c: 'He said he was happy that day', ops: ['He said he was happy today', 'He said he was happy that day', 'He said he is happy that day'], t: 'Él dijo que estaba feliz ese día.', tip: 'Today → That day' },
+        { d: '"I don\'t like tea."', c: 'He said he didn\'t like tea', ops: ['He said he doesn\'t like tea', 'He said he didn\'t like tea', 'He said he hadn\'t liked tea'], t: 'Él dijo que no le gustaba el té.', tip: 'Don\'t → Didn\'t' },
+        { d: '"I am going to work."', c: 'He said he was going to work', ops: ['He said he is going to work', 'He said he was going to work', 'He said he went to work'], t: 'Él dijo que iba a trabajar.', tip: 'Going to → Was going to' },
+        { d: '"I will arrive late."', c: 'He said he would arrive late', ops: ['He said he would arrive late', 'He said he will arrive late', 'He said he arrives late'], t: 'Él dijo que llegaría tarde.', tip: 'Will → Would' },
+        { d: '"I have a headache."', c: 'He said he had a headache', ops: ['He said he has a headache', 'He said he had a headache', 'He said he would have a headache'], t: 'Él dijo que tenía dolor de cabeza.', tip: 'Have → Had' },
+        { d: '"I was busy."', c: 'He said he had been busy', ops: ['He said he was busy', 'He said he had been busy', 'He said he is busy'], t: 'Él dijo que había estado ocupado.', tip: 'Was → Had been' },
+        { d: '"I can speak English."', c: 'He said he could speak English', ops: ['He said he could speak English', 'He said he can speak English', 'He said he would speak English'], t: 'Él dijo que podía hablar inglés.', tip: 'Can → Could' },
+        { d: '"I am listening to music."', c: 'He said he was listening to music', ops: ['He said he is listening to music', 'He said he was listening to music', 'He said he listened to music'], t: 'Él dijo que estaba escuchando música.', tip: 'Present continuous → Past continuous' }
+    ];
+
+    let currentIdx = 0;
+    let answered = false;
+
+    function loadQuestion() {
+        answered = false;
+        const q = questions[currentIdx];
+        document.getElementById('q-number').innerText = `Pregunta ${currentIdx + 1} de 20`;
+        document.getElementById('direct-speech').innerText = q.d;
+        document.getElementById('progress-fill').style.width = `${((currentIdx + 1) / 20) * 100}%`;
+        document.getElementById('tutor-message').innerText = `💡 ${q.tip}`;
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        document.getElementById('feedback').innerText = '';
+        document.getElementById('next-btn').style.display = 'none';
+
+        const shuffled = [...q.ops].sort(() => Math.random() - 0.5);
+        
+        shuffled.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => check(btn, opt, q.c, q.t);
+            container.appendChild(btn);
+        });
+    }
+
+    function check(btn, selected, correct, translation) {
+        if (answered) return;
+        answered = true;
+        
+        const feedback = document.getElementById('feedback');
+        const allBtns = document.querySelectorAll('.option-btn');
+        
+        if (selected === correct) {
+            btn.classList.add('correct');
+            btn.disabled = true;
+            feedback.innerHTML = `<span style="color:#4ade80">✓ ¡Correcto!</span><div class="translation">${translation}</div>`;
+            speak(selected);
+        } else {
+            btn.classList.add('wrong');
+            btn.disabled = true;
+            feedback.innerHTML = `<span style="color:#f87171">✗ Incorrecto. Usa tiempos pasados.</span>`;
+            allBtns.forEach(b => {
+                if (b.innerText === correct) {
+                    b.classList.add('correct');
+                    b.disabled = true;
+                }
+            });
+        }
+        
+        allBtns.forEach(b => b.disabled = true);
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < questions.length) {
+            loadQuestion();
+        } else {
+            showCompletion();
+        }
+    }
+
+    function showCompletion() {
+        document.querySelector('.quiz-box').innerHTML = `
+            <div class="completion-screen">
+                <h2>¡Completado! 🏆</h2>
+                <p>Excelente trabajo en los 20 ejemplos de Reported Speech.</p>
+                <button onclick="location.reload()" class="option-btn" style="text-align:center; margin-top: 20px;">
+                    ↻ Reiniciar
+                </button>
+            </div>
+        `;
+        document.getElementById('tutor-message').innerText = '¡Felicitaciones! 🎉 Completaste el quiz.';
+    }
+
+    function speak(text) {
+        if ('speechSynthesis' in window) {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            u.rate = 0.9;
+            window.speechSynthesis.speak(u);
+        }
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
